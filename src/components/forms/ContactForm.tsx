@@ -10,8 +10,8 @@ import { useEnquirySubmit } from './useEnquirySubmit';
 type Props = { defaultService?: string; defaultPropertyId?: string };
 
 export function ContactForm({ defaultService = '', defaultPropertyId = '' }: Props) {
-  const { data: options } = useAsync(getPropertyOptions, []);
-  const { data: services } = useAsync(getServices, []);
+  const { data: options } = useAsync(getPropertyOptions, [], 'property-options');
+  const { data: services } = useAsync(getServices, [], 'services');
   const { reference, error, submit, reset } = useEnquirySubmit();
   const {
     register,

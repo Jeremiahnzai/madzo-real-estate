@@ -123,6 +123,11 @@
   }
 }
 
+/* Set by an inline script in index.html before first paint when the preview notice was dismissed this session. */
+.demo-banner-dismissed [data-demo-banner] {
+  display: none;
+}
+
 /* Scroll reveal — content is visible by default; the hidden state is only applied once JS has opted in. */
 .reveal-ready [data-reveal] {
   opacity: 0;

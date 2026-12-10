@@ -14,7 +14,7 @@ type Taxonomy = {
 const Ctx = createContext<Taxonomy | null>(null);
 
 export function TaxonomyProvider({ children }: { children: ReactNode }) {
-  const { data } = useAsync(() => Promise.all([getLocations(), getPropertyTypes()]), []);
+  const { data } = useAsync(() => Promise.all([getLocations(), getPropertyTypes()]), [], 'taxonomy');
   const value = useMemo<Taxonomy>(() => {
     const [locations = [], types = []] = data ?? [];
     return {

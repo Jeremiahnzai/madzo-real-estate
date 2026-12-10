@@ -15,23 +15,14 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..600&family=Manrope:wght@400..700&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..600&family=Manrope:wght@400..700&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..600&family=Manrope:wght@400..700&display=swap" /></noscript>
-    <!-- Homepage only: preload the hero. URLs must match what SmartImage generates for media.homeHero. -->
-    <script>
-      if (location.pathname === '/') {
-        var l = document.createElement('link');
-        l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
-        l.href = 'https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=1600&q=80&auto=format&fit=crop&h=900';
-        l.setAttribute('imagesrcset', 'https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=480&q=80&auto=format&fit=crop&h=270 480w, https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=768&q=80&auto=format&fit=crop&h=432 768w, https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=1024&q=80&auto=format&fit=crop&h=576 1024w, https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=1280&q=80&auto=format&fit=crop&h=720 1280w, https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=1600&q=80&auto=format&fit=crop&h=900 1600w, https://images.unsplash.com/photo-1542641734-3b824eaabad0?w=1920&q=80&auto=format&fit=crop&h=1080 1920w');
-        l.setAttribute('imagesizes', '100vw');
-        document.head.appendChild(l);
-      }
-    </script>
+    <!-- Hide the preview notice before first paint if it was dismissed earlier this session. -->
+    <script>try{if(sessionStorage.getItem('madzo:demo-banner-dismissed')==='1')document.documentElement.classList.add('demo-banner-dismissed')}catch(e){}</script>
+    <!-- Without JavaScript, pre-rendered images never get their fade-in "loaded" class. -->
+    <noscript><style>img{opacity:1!important}</style></noscript>
   </head>
   <body class="bg-ivory text-ink antialiased">
-    <noscript>
-      <p style="padding:2rem;font-family:sans-serif">MADZO Real Estate needs JavaScript enabled to show listings. Call or email us using the details in our footer.</p>
-    </noscript>
-    <div id="root"></div>
+    <!-- Pre-rendered pages replace this element's contents at build time (scripts/prerender.mjs). -->
+    <div id="root"><noscript><p style="padding:2rem;font-family:sans-serif">MADZO Real Estate needs JavaScript enabled for this page. Call or email us using the details on our Contact page.</p></noscript></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

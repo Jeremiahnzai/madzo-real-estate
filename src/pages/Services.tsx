@@ -11,7 +11,7 @@ import { media } from '@/config/media';
 import { cn } from '@/lib/cn';
 
 export default function Services() {
-  const { data: services } = useAsync(getServices, []);
+  const { data: services } = useAsync(getServices, [], 'services');
   return (
     <>
       <Seo

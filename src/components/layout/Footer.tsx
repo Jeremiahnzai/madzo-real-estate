@@ -121,7 +121,7 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-6 py-8 text-xs text-ivory/65 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span>© {year} MADZO Real Estate</span>
+            <span suppressHydrationWarning>© {year} MADZO Real Estate</span>
             <span>{site.earbRegistration}</span>
             <Link to="/privacy" className="hover:text-ivory">
               Privacy Policy

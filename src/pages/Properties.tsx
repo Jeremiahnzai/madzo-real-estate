@@ -49,7 +49,8 @@ export default function Properties() {
     [params, locationInfo, locationParam, purpose, sort],
   );
 
-  const { data, loading } = useAsync(() => getProperties(filters), [JSON.stringify(filters)]);
+  const filtersKey = JSON.stringify(filters);
+  const { data, loading } = useAsync(() => getProperties(filters), [filtersKey], `properties:${filtersKey}`);
 
   /** Update one or more params. Selects push history (Back restores them); typing replaces. */
   const update = (patch: Record<string, string | undefined>, opts: { replace?: boolean } = {}) => {

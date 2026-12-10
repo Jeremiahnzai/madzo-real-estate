@@ -1,1 +1,4 @@
-/*    /index.html   200
+# Public pages are pre-rendered files (about.html is served at /about); unknown URLs get 404.html.
+# Only the admin needs the app shell.
+/admin    /spa.html   200
+/admin/*  /spa.html   200

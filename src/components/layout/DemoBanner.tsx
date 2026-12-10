@@ -1,19 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 const KEY = 'madzo:demo-banner-dismissed';
 
 export function DemoBanner() {
-  const [visible, setVisible] = useState(() => {
+  // Starts visible to match the pre-rendered HTML; index.html hides it before first paint if it was dismissed.
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
     try {
-      return sessionStorage.getItem(KEY) !== '1';
+      if (sessionStorage.getItem(KEY) === '1') setVisible(false);
     } catch {
-      return true;
+      /* storage unavailable: keep showing it */
     }
-  });
+  }, []);
   if (!visible) return null;
   return (
-    <div role="region" aria-label="Preview notice" className="bg-sand-200 text-ocean-900">
+    <div data-demo-banner="" role="region" aria-label="Preview notice" className="bg-sand-200 text-ocean-900">
       <div className="container-x flex items-center justify-between gap-4 py-2 text-xs sm:text-sm">
         <p>
           <span className="font-semibold">Preview site</span> — listings, prices and testimonials shown are demonstration content.

@@ -21,8 +21,8 @@ import NotFound from './NotFound';
 
 export default function PropertyDetail() {
   const { slug = '' } = useParams();
-  const { data: p, loading } = useAsync(() => getProperty(slug), [slug]);
-  const similar = useAsync(() => (p ? getSimilarProperties(p, 3) : Promise.resolve([])), [p?.id]);
+  const { data: p, loading } = useAsync(() => getProperty(slug), [slug], `property:${slug}`);
+  const similar = useAsync(() => (p ? getSimilarProperties(p, 3) : Promise.resolve([])), [p?.id], `similar:${p?.id ?? ''}`);
   const { typeLabel, locationBySlug } = useTaxonomy();
 
   // Reserve space for the mobile sticky enquiry bar so it never covers the footer.

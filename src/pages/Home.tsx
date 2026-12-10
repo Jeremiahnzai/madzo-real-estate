@@ -33,9 +33,9 @@ const reasons = [
 const ContactForm = lazy(() => import('@/components/forms/ContactForm').then((m) => ({ default: m.ContactForm })));
 
 export default function Home() {
-  const featured = useAsync(() => getFeaturedProperties(6), []);
-  const services = useAsync(getServices, []);
-  const testimonials = useAsync(getTestimonials, []);
+  const featured = useAsync(() => getFeaturedProperties(6), [], 'featured:6');
+  const services = useAsync(getServices, [], 'services');
+  const testimonials = useAsync(getTestimonials, [], 'testimonials');
   const { locations } = useTaxonomy();
 
   const jsonLd = {

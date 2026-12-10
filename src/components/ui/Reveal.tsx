@@ -9,15 +9,18 @@ let observer: IntersectionObserver | null = null;
  * elements skipped over entirely, so reveal anything whose top is above the fold line.
  */
 let ticking = false;
+/** Reveals every element whose top is above `line`. Measures all first, then writes, to avoid layout thrashing. */
+function revealAbove(line: number) {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)')];
+  const passed = els.filter((el) => el.getBoundingClientRect().top < line);
+  for (const el of passed) {
+    el.classList.add('is-visible');
+    observer?.unobserve(el);
+  }
+}
 function revealPassed() {
   ticking = false;
-  const line = window.innerHeight * 0.92;
-  document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)').forEach((el) => {
-    if (el.getBoundingClientRect().top < line) {
-      el.classList.add('is-visible');
-      observer?.unobserve(el);
-    }
-  });
+  revealAbove(window.innerHeight * 0.92);
 }
 function onScroll() {
   if (!ticking) {
@@ -28,6 +31,9 @@ function onScroll() {
 
 function getObserver() {
   if (observer || typeof IntersectionObserver === 'undefined') return observer;
+  // Mark everything in or above the viewport as already shown before opting in, in the same frame,
+  // so pre-rendered content the visitor can already see is not hidden and faded back in.
+  revealAbove(window.innerHeight);
   document.documentElement.classList.add('reveal-ready');
   window.addEventListener('scroll', onScroll, { passive: true });
   observer = new IntersectionObserver(

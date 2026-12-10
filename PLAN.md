@@ -31,6 +31,9 @@ Vite + React 18 + TypeScript · Tailwind CSS (tokens in `tailwind.config.js`) ·
 ## Data layer
 `src/services/api.ts` is the only module that touches data. It reads seed data from `src/data/*` and persists to `localStorage` (`madzo:v1:*`). It emits a `madzo:data-changed` event so open views refresh. Swap the function bodies for a real backend later.
 
+## Rendering
+Public pages are pre-rendered at build time (`src/entry-server.tsx` + `scripts/prerender.mjs`, React streaming SSR waiting for all lazy routes and data) and hydrated in the browser (`src/main.tsx`). `useAsync` takes a cache key: at build time it suspends until the data is in and records it; the page embeds that snapshot so hydration matches, then refreshes from storage quietly. `/admin` and unknown URLs boot from the plain app shell.
+
 ## Config
 - `src/config/site.ts` — every unconfirmed business detail (placeholders).
 - `src/config/media.ts` — page imagery.

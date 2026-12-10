@@ -8,8 +8,8 @@ Vite + React + TypeScript + Tailwind CSS. A frontend-only preview: data is store
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # generates sitemap/robots, type-checks, builds to dist/
-npm run preview    # serves the production build
+npm run build      # sitemap/robots, type-check, client build, then pre-renders every public page to dist/
+npm run preview    # serves dist/ the way Vercel/Netlify will (clean URLs, /admin shell, real 404s)
 ```
 
 **Admin:** `/admin` — demo login `admin@madzo.demo` / `madzo-demo-2026` (set in `src/config/site.ts`).
@@ -18,9 +18,11 @@ This is demo authentication only; the credentials ship in the client bundle.
 ## Structure
 
 ```
-public/                 favicon, logo-light/dark SVGs, robots.txt + sitemap.xml (generated), SPA fallbacks
-scripts/                generate-sitemap.mjs (runs before every build)
+public/                 favicon, logo-light/dark SVGs, robots.txt + sitemap.xml (generated), Netlify _redirects
+scripts/                generate-sitemap.mjs (before the build), prerender.mjs (after it)
 src/
+  main.tsx              browser entry: hydrates pre-rendered HTML, or renders from scratch
+  entry-server.tsx      build-time entry used by the pre-render step (not shipped)
   config/site.ts        ← every business detail still to confirm (placeholders)
   config/media.ts       ← page imagery (heroes, editorial bands)
   data/                 seed data: properties, locations, categories, testimonials, services, image registry
@@ -31,6 +33,17 @@ src/
   components/           layout (header, footer, banners), ui, property (card, search, gallery/lightbox), forms, map (lazy Leaflet)
   hooks/ lib/           data hooks, focus trap, formatting, zod schemas, links (WhatsApp/tel/mailto/maps)
 ```
+
+## Pre-rendering
+
+`npm run build` renders every public page to static HTML after the normal Vite build:
+home, properties, each listing, sell, property management, services, about, contact, privacy and terms.
+
+- Visitors and search engines get the full page in the first response. React then *hydrates* it, attaching to the existing HTML rather than rebuilding it.
+- Data a page loads through `useAsync(loader, deps, key)` is captured at build time and embedded in the page (`<script id="__MADZO_DATA__">`), so the browser's first render matches the HTML exactly. Give any new public data call a unique `key`, or it will render its loading state in the static HTML.
+- Output uses clean URLs: `dist/about.html` is served at `/about`, `dist/properties/<slug>.html` at `/properties/<slug>`. `dist/spa.html` is the empty app shell for `/admin`, and `dist/404.html` (the same shell, served with a 404 status) handles unknown URLs.
+- Filtered listing links (`/properties?purpose=rent`) and contact links with a query are rendered in the browser, since their HTML was built without one.
+- **Rebuild when listings change.** Listings added in the admin are stored in that browser only, so they are not pre-rendered. Once listings live in a database, trigger a rebuild (a Vercel/Netlify deploy hook) whenever a listing is saved.
 
 ## Replace before launch
 
@@ -57,15 +70,15 @@ src/
 1. **Backend and auth:** Supabase (Postgres + Auth + Storage) fits well. Re-implement the functions in `src/services/api.ts` against Supabase tables (`properties`, `enquiries`, `testimonials`, `locations`, `property_types`), protect `/admin` with Supabase Auth, and enforce row-level security so only staff can write.
 2. **Enquiry notifications:** a Supabase Edge Function (or Resend/Postmark) that emails the office and sends an auto-reply when an enquiry row is inserted.
 3. **Image hosting:** Supabase Storage or Cloudinary for MADZO's own photography, with real uploads in the Sell form and the admin image manager.
-4. **Pre-rendering:** add static pre-rendering (e.g. `vite-react-ssg`) so pages ship as HTML. This is the main lever for mobile Lighthouse performance and for search engines that do not run JavaScript.
-5. **Hosting and domain:** Vercel or Netlify (SPA fallbacks are already included: `vercel.json`, `public/_redirects`). Point the domain, then update `site.url`.
+4. **Rebuild on content changes:** with listings in a database, call a deploy hook when a listing is created, edited or deleted, so its pre-rendered page and the sitemap stay current.
+5. **Hosting and domain:** Vercel or Netlify (routing is already configured: `vercel.json`, `public/_redirects`). Point the domain, then update `site.url`.
 6. **Analytics:** Google Analytics 4 or Plausible. Add a cookie notice if analytics cookies are used, and update the privacy policy first.
 
 ## Known limitations
 
-- Data lives in each visitor's browser (localStorage). Admin edits are visible only in the browser that made them until a backend is connected.
+- Data lives in each visitor's browser (localStorage). Admin edits are visible only in the browser that made them until a backend is connected. In that browser, a pre-rendered page briefly shows the build-time content before the stored edit replaces it.
 - Demo authentication is not secure.
 - Photos chosen in the Sell form are previewed locally and are not uploaded.
 - Sitemap listing URLs come from the seed file; once listings live in a database, generate them from the API.
-- Mobile Lighthouse performance is in the 70s–80s on throttled simulation, because pages render client-side. Desktop scores about 88–98. Accessibility, Best Practices and SEO score 100. Pre-rendering (above) is the fix.
+- Mobile Lighthouse performance (median of 3 runs, simulated slow 4G): home 98, services 99, about 95, contact 95, property management 94, sell 92, properties 85, listing pages 86. Accessibility, Best Practices and SEO score 100. The two listing views are held back by large hero photos loaded from Unsplash; serving MADZO's own photos from an image CDN at the sizes used would close most of the gap.
 - Map pins are offset demo positions, labelled as such on every map.

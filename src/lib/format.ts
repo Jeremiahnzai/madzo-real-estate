@@ -24,9 +24,9 @@ export const statusLabel: Record<PropertyStatus, string> = {
 };
 
 export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+  new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' });
 
 export const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString('en-KE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString('en-KE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' });
 
 export const titleCase = (s: string) => s.replace(/(^|[-\s])(\w)/g, (_m, sep: string, c: string) => (sep === '-' ? ' ' : sep) + c.toUpperCase());
