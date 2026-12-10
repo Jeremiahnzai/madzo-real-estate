@@ -4,10 +4,10 @@ import { Layout } from '@/components/layout/Layout';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { PageLoader } from '@/components/ui/PageLoader';
 import Home from '@/pages/Home';
-import Properties from '@/pages/Properties';
-import PropertyDetail from '@/pages/PropertyDetail';
 import NotFound from '@/pages/NotFound';
 
+const Properties = lazy(() => import('@/pages/Properties'));
+const PropertyDetail = lazy(() => import('@/pages/PropertyDetail'));
 const Sell = lazy(() => import('@/pages/Sell'));
 const PropertyManagement = lazy(() => import('@/pages/PropertyManagement'));
 const Services = lazy(() => import('@/pages/Services'));

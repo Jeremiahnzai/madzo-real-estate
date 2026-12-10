@@ -23,7 +23,7 @@ export function PageHero({ eyebrow, title, intro, image, imageAlt, crumbs, size 
       <div className="container-x pb-14 pt-40 md:pb-20">
         {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
         {eyebrow && <p className="eyebrow eyebrow-light mt-6 animate-fade-up">{eyebrow}</p>}
-        <h1 className="mt-4 max-w-4xl animate-fade-up text-[2.6rem] leading-[1.05] text-ivory text-shadow md:text-4xl">{title}</h1>
+        <h1 className="mt-4 max-w-4xl text-[2.6rem] leading-[1.05] text-ivory text-shadow md:text-4xl">{title}</h1>
         {intro && <div className="mt-6 max-w-2xl animate-fade-up text-lg text-ivory/90 [animation-delay:120ms]">{intro}</div>}
         {children}
       </div>

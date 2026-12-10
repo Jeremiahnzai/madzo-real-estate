@@ -3,6 +3,7 @@ import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'luc
 import { Logo } from '@/components/ui/Logo';
 import { site } from '@/config/site';
 import { mailLink, telLink, whatsappLink } from '@/lib/links';
+import { WhatsAppGlyph } from './WhatsAppFloat';
 
 const quick = [
   { to: '/about', label: 'About MADZO' },
@@ -49,8 +50,9 @@ export function Footer() {
     <footer className="on-dark bg-ocean-900 text-ivory">
       <div className="container-x grid gap-12 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Link to="/" aria-label="MADZO Real Estate — home">
+          <Link to="/">
             <Logo tone="light" />
+            <span className="sr-only"> — home</span>
           </Link>
           <p className="mt-6 max-w-sm text-sm text-ivory/75">
             Coastal land and property specialists based in Bofa, Kilifi. Sales, lettings and property management along the Kenyan Coast.
@@ -74,8 +76,8 @@ export function Footer() {
             </li>
             <li>
               <a href={whatsappLink('Hello MADZO, I have an enquiry.')} target="_blank" rel="noopener noreferrer" className={`flex gap-3 ${linkCls}`}>
-                <span className="w-[18px] shrink-0 text-center text-xs font-bold text-bronze-500" aria-hidden="true">
-                  WA
+                <span className="shrink-0 text-bronze-500">
+                  <WhatsAppGlyph size={18} />
                 </span>
                 WhatsApp us
               </a>

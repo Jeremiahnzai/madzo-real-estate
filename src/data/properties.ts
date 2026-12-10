@@ -95,7 +95,7 @@ These plots suit a first coastal home, a holiday house or a patient land investm
       'Plots can be combined over time',
     ],
     images: [img.coastalBush, img.aerialBeachOcean, img.coastalPath, img.palmsBeach, img.wavesShore],
-    coords: { lat: -3.8045, lng: 39.7985 },
+    coords: { lat: -3.8045, lng: 39.8055 },
     isDemo: true,
   },
   {

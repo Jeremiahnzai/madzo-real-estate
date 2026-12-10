@@ -3,9 +3,33 @@ import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
 type Props = { children: ReactNode; as?: ElementType; delay?: number; className?: string };
 
 let observer: IntersectionObserver | null = null;
+
+/**
+ * Fallback for fast scrolls and anchor jumps: IntersectionObserver never fires for
+ * elements skipped over entirely, so reveal anything whose top is above the fold line.
+ */
+let ticking = false;
+function revealPassed() {
+  ticking = false;
+  const line = window.innerHeight * 0.92;
+  document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)').forEach((el) => {
+    if (el.getBoundingClientRect().top < line) {
+      el.classList.add('is-visible');
+      observer?.unobserve(el);
+    }
+  });
+}
+function onScroll() {
+  if (!ticking) {
+    ticking = true;
+    requestAnimationFrame(revealPassed);
+  }
+}
+
 function getObserver() {
   if (observer || typeof IntersectionObserver === 'undefined') return observer;
   document.documentElement.classList.add('reveal-ready');
+  window.addEventListener('scroll', onScroll, { passive: true });
   observer = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {

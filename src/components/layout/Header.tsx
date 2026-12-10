@@ -86,8 +86,9 @@ export function Header({ transparent }: { transparent: boolean }) {
         )}
       >
         <div className="container-x flex h-[76px] items-center justify-between gap-6">
-          <Link to="/" aria-label="MADZO Real Estate — home" className="shrink-0">
+          <Link to="/" className="shrink-0">
             <Logo tone="light" />
+            <span className="sr-only"> — home</span>
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-7 xl:flex">
@@ -161,8 +162,9 @@ export function Header({ transparent }: { transparent: boolean }) {
           className="fixed inset-0 z-[60] flex animate-fade-in flex-col overflow-y-auto bg-ocean-900 text-ivory"
         >
           <div className="container-x flex h-[76px] shrink-0 items-center justify-between">
-            <Link to="/" aria-label="MADZO Real Estate — home" onClick={closeMenu}>
+            <Link to="/" onClick={closeMenu}>
               <Logo tone="light" />
+              <span className="sr-only"> — home</span>
             </Link>
             <button
               type="button"

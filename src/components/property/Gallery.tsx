@@ -34,7 +34,7 @@ export function Gallery({ images, title }: Props) {
             priority
             sizes="(min-width: 768px) 50vw, 100vw"
             wrapperClassName="aspect-[4/3] h-full"
-            className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="duration-700 ease-out group-hover:scale-[1.03]"
           />
           <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-sm bg-ocean-900/80 px-3 py-2 text-xs font-semibold uppercase tracking-wide2 text-ivory md:hidden">
             <Expand size={14} strokeWidth={1.5} aria-hidden="true" /> {images.length} photos
@@ -58,7 +58,7 @@ export function Gallery({ images, title }: Props) {
                 height={525}
                 sizes="25vw"
                 wrapperClassName="aspect-[4/3] h-full"
-                className="transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                className="duration-700 ease-out group-hover:scale-[1.05]"
               />
               {last && (
                 <span className="absolute inset-0 flex items-center justify-center bg-ocean-900/45 text-sm font-semibold uppercase tracking-wide2 text-ivory opacity-100 transition-colors group-hover:bg-ocean-900/60">

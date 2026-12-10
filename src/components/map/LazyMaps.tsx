@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentProps } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { MapPin } from 'lucide-react';
 
 const Maps = () => import('./LeafletMaps');
@@ -14,18 +14,37 @@ function MapFallback() {
   );
 }
 
+/** Defers Leaflet and its tiles until the map is close to the viewport. */
+function WhenNearViewport({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === 'undefined') return setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '400px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  return (
+    <div ref={ref} className="h-full w-full">
+      {near ? <Suspense fallback={<MapFallback />}>{children}</Suspense> : <MapFallback />}
+    </div>
+  );
+}
+
 export function PinMap(props: ComponentProps<typeof PinMapLazy>) {
   return (
-    <Suspense fallback={<MapFallback />}>
+    <WhenNearViewport>
       <PinMapLazy {...props} />
-    </Suspense>
+    </WhenNearViewport>
   );
 }
 
 export function PropertiesMap(props: ComponentProps<typeof PropertiesMapLazy>) {
   return (
-    <Suspense fallback={<MapFallback />}>
+    <WhenNearViewport>
       <PropertiesMapLazy {...props} />
-    </Suspense>
+    </WhenNearViewport>
   );
 }

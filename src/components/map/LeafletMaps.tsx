@@ -40,7 +40,7 @@ export function PinMap({ lat, lng, label, zoom = 13, variant = 'property' }: { l
   return (
     <MapContainer center={[lat, lng]} zoom={zoom} scrollWheelZoom={false} className="h-full w-full" attributionControl>
       {tiles}
-      <Marker position={[lat, lng]} icon={pin(variant)} alt={label} keyboard>
+      <Marker position={[lat, lng]} icon={pin(variant)} alt={label} title={label} keyboard>
         <Popup>
           <p className="!m-0 px-3.5 py-3 text-sm text-ink">{label}</p>
         </Popup>
@@ -56,7 +56,7 @@ export function PropertiesMap({ properties }: { properties: Property[] }) {
       {tiles}
       <FitBounds points={points} />
       {properties.map((p) => (
-        <Marker key={p.id} position={[p.coords.lat, p.coords.lng]} icon={pin()} alt={p.title} keyboard>
+        <Marker key={p.id} position={[p.coords.lat, p.coords.lng]} icon={pin()} alt={p.title} title={`${p.title} — ${p.location}`} keyboard>
           <Popup>
             <Link to={`/properties/${p.slug}`} className="block !text-ink no-underline">
               <img src={sizedUrl(p.images[0] ?? '', 480, 300)} alt="" width={240} height={150} className="block h-[150px] w-full object-cover" />

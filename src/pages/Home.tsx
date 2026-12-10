@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Eye, Handshake, KeyRound, Gem, UserRound } from 'lucide-react';
 import { Seo } from '@/components/ui/Seo';
@@ -9,7 +10,6 @@ import { HeroSearch } from '@/components/property/HeroSearch';
 import { PropertyCard, PropertyCardSkeleton } from '@/components/property/PropertyCard';
 import { TestimonialCard } from '@/components/sections/TestimonialCard';
 import { ContactDetails } from '@/components/sections/ContactDetails';
-import { ContactForm } from '@/components/forms/ContactForm';
 import { useAsync } from '@/hooks/useAsync';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { getFeaturedProperties, getServices, getTestimonials } from '@/services/api';
@@ -29,6 +29,8 @@ const reasons = [
   { Icon: UserRound, title: 'Personalised solutions', text: 'Whether you are buying a first plot or building a portfolio, we shape our advice to your plans.' },
   { Icon: KeyRound, title: 'Reliable property management', text: 'Tenants, maintenance and reporting handled locally, so owners at home or abroad can rest easy.' },
 ];
+
+const ContactForm = lazy(() => import('@/components/forms/ContactForm').then((m) => ({ default: m.ContactForm })));
 
 export default function Home() {
   const featured = useAsync(() => getFeaturedProperties(6), []);
@@ -74,7 +76,7 @@ export default function Home() {
           <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ocean-900/70 to-transparent" aria-hidden="true" />
           <div className="container-x pb-40 pt-44 md:pb-48">
             <p className="eyebrow eyebrow-light animate-fade-up">Karibu · Bofa, Kilifi</p>
-            <h1 className="mt-6 max-w-4xl animate-fade-up text-[2.9rem] leading-[1.02] text-ivory text-shadow sm:text-4xl lg:text-5xl">
+            <h1 className="mt-6 max-w-4xl text-[2.9rem] leading-[1.02] text-ivory text-shadow sm:text-4xl lg:text-5xl">
               Discover Exceptional Coastal Properties.
             </h1>
             <p className="mt-7 max-w-xl animate-fade-up text-lg text-ivory/90 [animation-delay:120ms]">
@@ -117,7 +119,7 @@ export default function Home() {
               intro="Beachfront land, ocean-view plots and coastal homes, each visited and described by our team."
             />
             <Reveal>
-              <Link to="/properties" className="link-underline shrink-0">
+              <Link to="/properties" className="link-underline shrink-0 whitespace-nowrap">
                 View all properties <ArrowRight size={16} strokeWidth={1.5} />
               </Link>
             </Reveal>
@@ -183,7 +185,7 @@ export default function Home() {
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading eyebrow="What we do" title="Services shaped around coastal property." />
             <Reveal>
-              <Link to="/services" className="link-underline shrink-0">
+              <Link to="/services" className="link-underline shrink-0 whitespace-nowrap">
                 All services <ArrowRight size={16} strokeWidth={1.5} />
               </Link>
             </Reveal>
@@ -228,7 +230,7 @@ export default function Home() {
                     height={1000}
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     wrapperClassName="aspect-[4/5] rounded"
-                    className="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="duration-700 ease-out group-hover:scale-[1.04]"
                   />
                   <div className="mt-6 flex items-baseline justify-between gap-4 border-b border-white/15 pb-4">
                     <h3 className="text-[2rem] text-ivory">{l.name}</h3>
@@ -313,7 +315,7 @@ export default function Home() {
             title="In their words."
             intro={<p className="text-base">The testimonials below are samples that show how client feedback will appear on this site.</p>}
           />
-          <ul className="no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0 xl:grid-cols-4">
+          <ul className="no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0">
             {testimonials.data?.map((t, i) => (
               <Reveal as="li" key={t.id} delay={i * 60} className="w-[85%] shrink-0 snap-center sm:w-[60%] md:w-auto">
                 <TestimonialCard t={t} />
@@ -341,7 +343,9 @@ export default function Home() {
           <div className="rounded bg-ivory p-6 shadow-card sm:p-10">
             <h3 className="text-2xl">Send us a message</h3>
             <p className="mb-8 mt-2 text-sm text-ink-muted">We usually reply within one working day.</p>
-            <ContactForm />
+            <Suspense fallback={<div className="h-[520px] animate-pulse rounded bg-sand-100" aria-hidden="true" />}>
+              <ContactForm />
+            </Suspense>
           </div>
         </div>
       </section>

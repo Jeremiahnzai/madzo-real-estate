@@ -1,4 +1,4 @@
-import { useState, type ImgHTMLAttributes } from 'react';
+import { useCallback, useState, type ImgHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 import { sizedUrl, srcSetFor } from '@/lib/images';
 import { LogoMark } from './Logo';
@@ -26,6 +26,13 @@ export function SmartImage({ src, alt, width, height, sizes = '100vw', priority,
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const ratio = width / height;
+  // Images served from cache can finish before React attaches onLoad; check on mount too.
+  const imgRef = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete) {
+      if (node.naturalWidth > 0) setLoaded(true);
+      else if (node.currentSrc) setFailed(true);
+    }
+  }, []);
 
   return (
     <span className={cn('relative block overflow-hidden bg-sand-200', wrapperClassName)}>
@@ -36,6 +43,7 @@ export function SmartImage({ src, alt, width, height, sizes = '100vw', priority,
         </span>
       ) : (
         <img
+          ref={imgRef}
           src={sizedUrl(src, Math.min(width, 1600), Math.round(Math.min(width, 1600) / ratio))}
           srcSet={srcSetFor(src, WIDTHS, ratio)}
           sizes={sizes}
@@ -49,7 +57,7 @@ export function SmartImage({ src, alt, width, height, sizes = '100vw', priority,
           onError={() => setFailed(true)}
           onLoad={() => setLoaded(true)}
           className={cn(
-            'h-full w-full object-cover transition-opacity duration-500',
+            'h-full w-full object-cover transition-[opacity,transform] duration-500',
             loaded || priority ? 'opacity-100' : 'opacity-0',
             className,
           )}

@@ -29,7 +29,7 @@ export default function Services() {
       />
 
       <nav aria-label="Services on this page" className="sticky top-[var(--header-h,112px)] z-30 border-b border-sand-200 bg-ivory/95 backdrop-blur">
-        <ul className="container-x no-scrollbar flex gap-6 overflow-x-auto py-4 text-xs font-semibold uppercase tracking-wide2 text-ink-muted">
+        <ul className="container-x no-scrollbar flex min-h-[52px] gap-6 overflow-x-auto py-4 text-xs font-semibold uppercase tracking-wide2 text-ink-muted">
           {services?.map((s) => (
             <li key={s.slug} className="shrink-0">
               <a href={`#${s.slug}`} className="hover:text-ocean-900">
@@ -40,7 +40,8 @@ export default function Services() {
         </ul>
       </nav>
 
-      <div className="py-12 md:py-20">
+      {/* min-h reserves space while services load, so the footer doesn't jump into view and back. */}
+      <div className="min-h-screen py-12 md:py-20">
         {services?.map((s, i) => (
           <section key={s.slug} id={s.slug} aria-labelledby={`${s.slug}-title`} className="scroll-mt-[calc(var(--header-h,112px)+72px)] py-12 md:py-16">
             <div className="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-20">

@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import { useScrolled } from '@/hooks/useScrolled';
 import { whatsappLink } from '@/lib/links';
 import { cn } from '@/lib/cn';
 
@@ -14,6 +15,9 @@ export function WhatsAppGlyph({ size = 24 }: { size?: number }) {
 export function WhatsAppFloat() {
   const { pathname } = useLocation();
   const onPropertyDetail = /^\/properties\/[^/]+/.test(pathname);
+  // On small screens the homepage search card sits where the button floats; wait until it has scrolled away.
+  const pastHeroSearch = useScrolled(640);
+  const hideOnMobile = onPropertyDetail || (pathname === '/' && !pastHeroSearch);
   return (
     <a
       href={whatsappLink('Hello MADZO, I have an enquiry.')}
@@ -23,7 +27,7 @@ export function WhatsAppFloat() {
       className={cn(
         'fixed bottom-5 right-5 z-40 h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lift transition-transform hover:scale-105 hover:bg-whatsapp-dark',
         'mb-[env(safe-area-inset-bottom)]',
-        onPropertyDetail ? 'hidden lg:inline-flex' : 'inline-flex',
+        hideOnMobile ? 'hidden lg:inline-flex' : 'inline-flex',
       )}
     >
       <WhatsAppGlyph size={28} />

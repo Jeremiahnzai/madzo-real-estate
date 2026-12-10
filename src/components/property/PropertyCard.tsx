@@ -13,7 +13,7 @@ export function PropertyCard({ property: p, headingLevel: H = 'h3', priority }: 
   const { typeLabel } = useTaxonomy();
   const muted = p.status === 'sold' || p.status === 'let';
   return (
-    <article className={cn('group relative flex h-full flex-col overflow-hidden rounded bg-white shadow-card transition-shadow duration-300 hover:shadow-lift', muted && 'opacity-80')}>
+    <article className={cn('group relative flex h-full flex-col overflow-hidden rounded shadow-card transition-shadow duration-300 hover:shadow-lift', muted ? 'bg-sand-100' : 'bg-white')}>
       <div className="relative">
         <SmartImage
           src={p.images[0] ?? ''}
@@ -22,8 +22,8 @@ export function PropertyCard({ property: p, headingLevel: H = 'h3', priority }: 
           height={600}
           sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"
           priority={priority}
-          wrapperClassName="aspect-[4/3]"
-          className={cn('transition-transform duration-700 ease-out group-hover:scale-[1.04]', muted && 'grayscale-[40%]')}
+          wrapperClassName={cn('aspect-[4/3]', muted && 'opacity-75 grayscale-[45%]')}
+          className="duration-700 ease-out group-hover:scale-[1.04]"
         />
         <div className="absolute left-4 top-4 flex flex-wrap gap-2">
           <StatusBadge status={p.status} />
@@ -69,12 +69,12 @@ export function PropertyCard({ property: p, headingLevel: H = 'h3', priority }: 
               </li>
             )}
           </ul>
-          <div className="mt-4 flex items-end justify-between gap-4">
-            <p className="font-display text-[1.55rem] font-semibold leading-none text-ocean-900">
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <p className="whitespace-nowrap font-display text-[1.55rem] font-semibold leading-none text-ocean-900">
               {formatPrice(p)}
             </p>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide2 text-ocean-700 transition-colors group-hover:text-bronze-700" aria-hidden="true">
-              View <ArrowRight size={14} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold uppercase tracking-wide2 text-ocean-700 transition-colors group-hover:text-bronze-700" aria-hidden="true">
+              View property <ArrowRight size={14} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
             </span>
           </div>
         </div>

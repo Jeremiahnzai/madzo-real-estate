@@ -103,7 +103,7 @@ export default function PropertyDetail() {
               <h1 className="mt-4 text-[2.4rem] leading-[1.05] md:text-4xl">{p.title}</h1>
               <p className="mt-3 flex items-center gap-2 text-ink-muted">
                 <MapPin size={18} strokeWidth={1.5} className="shrink-0 text-bronze-700" aria-hidden="true" />
-                {p.area} · {p.location}, Kilifi Coast
+                {p.area.toLowerCase().includes(p.location.toLowerCase()) ? `${p.area}, Kilifi Coast` : `${p.area} · ${p.location}, Kilifi Coast`}
               </p>
             </div>
             <div className="lg:text-right">
@@ -117,11 +117,11 @@ export default function PropertyDetail() {
             <Gallery images={p.images} title={p.title} />
           </div>
 
-          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded border border-sand-200 bg-sand-200 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded border border-sand-200 bg-sand-200 sm:grid-cols-3 lg:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
             {facts.map(({ Icon, label, value }) => (
               <div key={label} className="bg-white px-5 py-4">
-                <dt className="flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-widest text-ink-muted">
-                  <Icon size={15} strokeWidth={1.5} aria-hidden="true" /> {label}
+                <dt className="flex items-start gap-2 text-[0.68rem] font-semibold uppercase tracking-widest text-ink-muted">
+                  <Icon size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" /> {label}
                 </dt>
                 <dd className="mt-1 font-semibold text-ocean-900">{value}</dd>
               </div>
