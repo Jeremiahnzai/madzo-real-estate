@@ -19,8 +19,6 @@ const slugs = [...propsSrc.matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]);
 const staticRoutes = [
   ['/', '1.0', 'weekly'],
   ['/properties', '0.9', 'daily'],
-  ['/properties?purpose=buy', '0.8', 'daily'],
-  ['/properties?purpose=rent', '0.8', 'daily'],
   ['/sell', '0.7', 'monthly'],
   ['/property-management', '0.7', 'monthly'],
   ['/services', '0.7', 'monthly'],
