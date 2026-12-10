@@ -6,7 +6,7 @@ import { fileURLToPath, URL } from 'node:url';
 const distDir = fileURLToPath(new URL('./dist', import.meta.url));
 
 /**
- * Makes `npm run preview` route like the production hosts (vercel.json / public/_redirects):
+ * Makes `npm run preview` route like Cloudflare (wrangler.jsonc + public/_redirects):
  * clean URLs serve pre-rendered .html files, /admin gets the app shell, anything else is a 404.
  */
 function hostRouting(): Plugin {

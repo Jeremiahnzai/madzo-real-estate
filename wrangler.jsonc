@@ -1,0 +1,15 @@
+// Cloudflare Workers (static assets only — no Worker script).
+// Deploy: `npm run deploy`, or connect the GitHub repo in Workers Builds
+// (build command: npm run build, deploy command: npx wrangler deploy).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "madzo-real-estate",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/",
+    // /about serves about.html; /about.html and /about/ redirect to /about.
+    "html_handling": "auto-trailing-slash",
+    // Unknown URLs get dist/404.html (the app shell) with a real 404 status.
+    "not_found_handling": "404-page"
+  }
+}

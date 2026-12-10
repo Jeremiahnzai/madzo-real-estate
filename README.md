@@ -9,8 +9,12 @@ Vite + React + TypeScript + Tailwind CSS. A frontend-only preview: data is store
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # sitemap/robots, type-check, client build, then pre-renders every public page to dist/
-npm run preview    # serves dist/ the way Vercel/Netlify will (clean URLs, /admin shell, real 404s)
+npm run preview    # serves dist/ the way Cloudflare will (clean URLs, /admin shell, real 404s)
+npm run preview:cloudflare   # builds, then runs dist/ in Cloudflare's own local runtime
+npm run deploy     # builds and deploys to Cloudflare (first run: `npx wrangler login`)
 ```
+
+Node.js 22.19 or newer is required (Wrangler's minimum).
 
 **Admin:** `/admin` — demo login `admin@madzo.demo` / `madzo-demo-2026` (set in `src/config/site.ts`).
 This is demo authentication only; the credentials ship in the client bundle.
@@ -18,7 +22,7 @@ This is demo authentication only; the credentials ship in the client bundle.
 ## Structure
 
 ```
-public/                 favicon, logo-light/dark SVGs, robots.txt + sitemap.xml (generated), Netlify _redirects
+public/                 favicon, logo-light/dark SVGs, robots.txt + sitemap.xml (generated), Cloudflare _redirects + _headers
 scripts/                generate-sitemap.mjs (before the build), prerender.mjs (after it)
 src/
   main.tsx              browser entry: hydrates pre-rendered HTML, or renders from scratch
@@ -43,7 +47,28 @@ home, properties, each listing, sell, property management, services, about, cont
 - Data a page loads through `useAsync(loader, deps, key)` is captured at build time and embedded in the page (`<script id="__MADZO_DATA__">`), so the browser's first render matches the HTML exactly. Give any new public data call a unique `key`, or it will render its loading state in the static HTML.
 - Output uses clean URLs: `dist/about.html` is served at `/about`, `dist/properties/<slug>.html` at `/properties/<slug>`. `dist/spa.html` is the empty app shell for `/admin`, and `dist/404.html` (the same shell, served with a 404 status) handles unknown URLs.
 - Filtered listing links (`/properties?purpose=rent`) and contact links with a query are rendered in the browser, since their HTML was built without one.
-- **Rebuild when listings change.** Listings added in the admin are stored in that browser only, so they are not pre-rendered. Once listings live in a database, trigger a rebuild (a Vercel/Netlify deploy hook) whenever a listing is saved.
+- **Rebuild when listings change.** Listings added in the admin are stored in that browser only, so they are not pre-rendered. Once listings live in a database, trigger a rebuild (a Cloudflare Workers Builds deploy hook) whenever a listing is saved.
+
+## Deploying to Cloudflare
+
+The site deploys as a Cloudflare Worker that serves only static files (no server code). Everything is configured:
+
+- `wrangler.jsonc` — Worker name `madzo-real-estate`, serves `dist/`. `/about` serves `about.html` (and `/about.html` or `/about/` redirect to `/about`). Unknown URLs get `404.html` with a 404 status.
+- `public/_redirects` — `/admin` and `/admin/*` get the app shell (`spa.html`).
+- `public/_headers` — build files in `/assets/` are cached for a year (their names change on every build).
+- `.node-version` — Node version for Cloudflare's build servers.
+
+**Option A — deploy automatically from GitHub (recommended).** In the Cloudflare dashboard: *Workers & Pages → Create → Import a repository*, pick `madzo-real-estate`, then set:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | *(leave empty)* |
+
+Every push to `main` then builds and deploys. The site goes live at `https://madzo-real-estate.<your-subdomain>.workers.dev` until a custom domain is added.
+
+**Option B — deploy from your computer.** `npx wrangler login` once, then `npm run deploy`.
 
 ## Replace before launch
 
@@ -71,7 +96,7 @@ home, properties, each listing, sell, property management, services, about, cont
 2. **Enquiry notifications:** a Supabase Edge Function (or Resend/Postmark) that emails the office and sends an auto-reply when an enquiry row is inserted.
 3. **Image hosting:** Supabase Storage or Cloudinary for MADZO's own photography, with real uploads in the Sell form and the admin image manager.
 4. **Rebuild on content changes:** with listings in a database, call a deploy hook when a listing is created, edited or deleted, so its pre-rendered page and the sitemap stay current.
-5. **Hosting and domain:** Vercel or Netlify (routing is already configured: `vercel.json`, `public/_redirects`). Point the domain, then update `site.url`.
+5. **Domain:** add the custom domain to the Worker in the Cloudflare dashboard, then update `site.url` and rebuild.
 6. **Analytics:** Google Analytics 4 or Plausible. Add a cookie notice if analytics cookies are used, and update the privacy policy first.
 
 ## Known limitations
