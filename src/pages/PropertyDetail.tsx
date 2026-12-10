@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowRight, Bath, BedDouble, Check, Home as HomeIcon, MapPin, Maximize2, Phone, Ruler, Sparkles, TriangleAlert } from 'lucide-react';
 import { Seo } from '@/components/ui/Seo';
@@ -23,6 +24,12 @@ export default function PropertyDetail() {
   const { data: p, loading } = useAsync(() => getProperty(slug), [slug]);
   const similar = useAsync(() => (p ? getSimilarProperties(p, 3) : Promise.resolve([])), [p?.id]);
   const { typeLabel, locationBySlug } = useTaxonomy();
+
+  // Reserve space for the mobile sticky enquiry bar so it never covers the footer.
+  useEffect(() => {
+    document.body.classList.add('has-mobile-bar');
+    return () => document.body.classList.remove('has-mobile-bar');
+  }, []);
 
   if (loading && p === undefined) return <PageLoader label="Loading property" />;
   if (!p) return <NotFound message="We couldn’t find that property. It may have been sold, let or removed." />;

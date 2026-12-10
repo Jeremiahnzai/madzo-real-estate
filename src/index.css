@@ -154,6 +154,12 @@
   }
 }
 
+@media (max-width: 1023px) {
+  body.has-mobile-bar {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Leaflet refinements */
 .leaflet-container {
   font-family: Manrope, system-ui, sans-serif;
