@@ -25,7 +25,7 @@ const schema = z.object({
   type: z.string().min(1, 'Choose a type'),
   location: z.string().min(1, 'Choose a location'),
   area: z.string().trim().min(2, 'Describe the area'),
-  price: z.preprocess((v) => Number(String(v).replace(/[,\s]/g, '')), z.number({ invalid_type_error: 'Enter a price' }).positive('Enter a price')),
+  price: z.preprocess((v) => Number(String(v).replace(/[,\s]/g, '')), z.number({ error: 'Enter a price' }).positive('Enter a price')),
   priceLabel: z.string().trim().optional(),
   landSize: z.string().trim().optional(),
   bedrooms: optionalNumber,

@@ -1,7 +1,7 @@
 # MADZO Real Estate — Build Plan
 
 ## Stack
-Vite + React 18 + TypeScript · Tailwind CSS (tokens in `tailwind.config.js`) · React Router 6 · react-hook-form + zod · Leaflet/react-leaflet (OSM tiles) · react-helmet-async · lucide-react.
+Vite 8 + React 18 + TypeScript · Tailwind CSS (tokens in `tailwind.config.js`) · React Router 7 · react-hook-form + zod 4 · Leaflet/react-leaflet (OSM tiles) · react-helmet-async · lucide-react.
 
 ## Routes
 | Route | Page |

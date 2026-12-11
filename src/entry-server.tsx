@@ -3,7 +3,7 @@
  * Not shipped to the browser.
  */
 import { StrictMode } from 'react';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router-dom';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { TaxonomyProvider } from './hooks/useTaxonomy';
 import { DataCacheContext, serializeDataCache, type DataCache } from './hooks/useAsync';

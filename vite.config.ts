@@ -46,13 +46,19 @@ export default defineConfig(({ isSsrBuild }) => ({
   build: {
     // The pre-render step reads the manifest to preload each page's own chunk.
     manifest: !isSsrBuild,
-    rollupOptions: {
+    rolldownOptions: {
       output: isSsrBuild
         ? {}
         : {
-            manualChunks: {
-              react: ['react', 'react-dom', 'react-router-dom', 'react-helmet-async'],
-              forms: ['react-hook-form', 'zod', '@hookform/resolvers'],
+            // Long-lived vendor chunks: they change only when these libraries are upgraded.
+            codeSplitting: {
+              groups: [
+                {
+                  name: 'react',
+                  test: /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|react-helmet-async|react-fast-compare|invariant|shallowequal|cookie|set-cookie-parser)[\\/]/,
+                },
+                { name: 'forms', test: /[\\/]node_modules[\\/](react-hook-form|zod|@hookform[\\/]resolvers|@standard-schema)[\\/]/ },
+              ],
             },
           },
     },

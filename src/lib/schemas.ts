@@ -12,9 +12,7 @@ export const phoneSchema = z
 
 const name = z.string().trim().min(2, 'Please enter your full name').max(100, 'That name looks too long');
 const email = z.string().trim().min(1, 'Please enter your email address').email('Please enter a valid email address');
-const consent = z.literal(true, {
-  errorMap: () => ({ message: 'Please confirm we may contact you about this enquiry' }),
-});
+const consent = z.literal(true, { error: 'Please confirm we may contact you about this enquiry' });
 /** Honeypot: hidden from people; bots tend to fill it. */
 const honeypot = z.string().max(0).optional().or(z.literal(''));
 const optionalText = (max = 2000) => z.string().trim().max(max, `Please keep this under ${max} characters`).optional().or(z.literal(''));
@@ -49,7 +47,7 @@ export const managementSchema = z.object({
   propertyLocation: z.string().trim().min(2, 'Where is the property?'),
   propertyType: z.string().min(1, 'Please choose a property type'),
   units: z.coerce
-    .number({ invalid_type_error: 'Please enter a number' })
+    .number({ error: 'Please enter a number' })
     .int('Please enter a whole number')
     .min(1, 'At least 1 unit')
     .max(500, 'For more than 500 units, please call us'),
@@ -66,7 +64,7 @@ export const listingSchema = z.object({
   phone: phoneSchema,
   location: z.string().trim().min(2, 'Where is the property?'),
   propertyType: z.string().min(1, 'Please choose a property type'),
-  purpose: z.enum(['sell', 'let'], { errorMap: () => ({ message: 'Sell or let?' }) }),
+  purpose: z.enum(['sell', 'let'], { error: 'Sell or let?' }),
   size: z.string().trim().min(1, 'e.g. 1/8 acre, 2 acres, or 4 bedrooms'),
   askingPrice: z
     .string()
