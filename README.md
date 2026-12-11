@@ -66,7 +66,7 @@ The site deploys as a Cloudflare Worker that serves only static files (no server
 | Deploy command | `npx wrangler deploy` |
 | Root directory | *(leave empty)* |
 
-Every push to `main` then builds and deploys. The site goes live at `https://madzo-real-estate.<your-subdomain>.workers.dev` until a custom domain is added.
+Every push to `main` then builds and deploys. The live site is `https://madzo-real-estate.pages.dev` (Cloudflare Pages) until a custom domain is added.
 
 **Option B — deploy from your computer.** `npx wrangler login` once, then `npm run deploy`.
 
@@ -75,7 +75,7 @@ Every push to `main` then builds and deploys. The site goes live at `https://mad
 | Placeholder | Where |
 |---|---|
 | Phone, WhatsApp number, email, office hours | `src/config/site.ts` → `contact` |
-| Production domain (canonical URLs, sitemap, share links) | `src/config/site.ts` → `url` |
+| Custom domain, once you have one (canonical URLs, sitemap, share links) | `src/config/site.ts` → `url` (now `https://madzo-real-estate.pages.dev`) |
 | Office coordinates (currently approximate Bofa) | `src/config/site.ts` → `office` |
 | EARB registration number | `src/config/site.ts` → `earbRegistration` |
 | Social profile URLs (currently `#`, shown as "coming soon") | `src/config/site.ts` → `social` |

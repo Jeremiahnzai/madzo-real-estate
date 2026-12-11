@@ -33,17 +33,22 @@ const manifest = JSON.parse(await readFile(path.join(dist, '.vite', 'manifest.js
 /** Renders to a string once everything — lazy pages and data — has resolved. */
 function renderToHtml(element) {
   return new Promise((resolve, reject) => {
-    let html = '';
+    const chunks = [];
     const errors = [];
     const sink = new Writable({
       write(chunk, _enc, cb) {
-        html += chunk.toString();
+        chunks.push(Buffer.from(chunk));
         cb();
       },
       final(cb) {
         cb();
-        if (errors.length) reject(errors[0]);
-        else resolve(html);
+        if (errors.length) return reject(errors[0]);
+        // React 18's stream encoder flushes its whole 2048-byte buffer when a multi-byte character
+        // (e.g. "—") doesn't fit in the space left, so the unused tail goes out as zero bytes and the
+        // character follows in the next chunk. NUL never belongs in HTML: drop those bytes, then
+        // decode once so a character split across chunks stays intact.
+        const bytes = Buffer.concat(chunks);
+        resolve(bytes.filter((b) => b !== 0).toString('utf8'));
       },
     });
     const stream = renderToPipeableStream(element, {

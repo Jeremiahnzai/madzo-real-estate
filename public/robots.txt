@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://www.madzorealestate.example/sitemap.xml
+Sitemap: https://madzo-real-estate.pages.dev/sitemap.xml

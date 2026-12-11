@@ -13,8 +13,8 @@ export const site = {
   description:
     'Beachfront land, ocean-view plots, villas and property management along the Kenyan Coast. Based in Bofa, Kilifi.',
 
-  /** PLACEHOLDER — production domain, used for canonical URLs, sitemap and share links. */
-  url: 'https://www.madzorealestate.example',
+  /** Live address, used for canonical URLs, sitemap and share links. Change it when a custom domain is added. */
+  url: 'https://madzo-real-estate.pages.dev',
 
   contact: {
     /** PLACEHOLDER — display format. */
