@@ -1,7 +1,7 @@
 import { createContext, startTransition, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { DATA_CHANGED_EVENT } from '@/services/api';
 
-type Entry = { status: 'pending'; promise: Promise<void> } | { status: 'done'; value: unknown } | { status: 'error' };
+type Entry = { status: 'pending'; promise: Promise<void> } | { status: 'done'; value: unknown } | { status: 'error'; error: unknown };
 
 /**
  * Loader results keyed by a stable string.
@@ -19,6 +19,13 @@ export function serializeDataCache(cache: DataCache): string {
   for (const [k, e] of cache) if (e.status === 'done') out[k] = e.value;
   // Safe inside <script>: no "</script>" or HTML comment openers can survive.
   return JSON.stringify(out).replace(/</g, '\\u003c');
+}
+
+/** Loaders that failed during pre-rendering, with their errors. */
+export function dataCacheErrors(cache: DataCache): { key: string; error: unknown }[] {
+  const out: { key: string; error: unknown }[] = [];
+  for (const [key, e] of cache) if (e.status === 'error') out.push({ key, error: e.error });
+  return out;
 }
 
 export function parseDataCache(json: string | null | undefined): DataCache {
@@ -41,7 +48,7 @@ function readCache<T>(cache: DataCache | null, key: string | undefined, loader: 
   // Server: suspend until the data is in; React retries this component when the promise settles.
   const promise = loader().then(
     (value) => void cache.set(key, { status: 'done', value }),
-    () => void cache.set(key, { status: 'error' }),
+    (error: unknown) => void cache.set(key, { status: 'error', error }),
   );
   cache.set(key, { status: 'pending', promise });
   throw promise;

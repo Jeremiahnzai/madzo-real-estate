@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { adminLogin } from '@/services/api';
+import { adminLogin, backendMode } from '@/services/api';
 import { site } from '@/config/site';
 
 export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
@@ -15,10 +15,10 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
     e.preventDefault();
     setPending(true);
     setError(null);
-    const ok = await adminLogin(email, password);
+    const result = await adminLogin(email, password).catch(() => ({ ok: false as const, message: 'We couldn’t sign you in just now. Please try again.' }));
     setPending(false);
-    if (ok) onSuccess();
-    else setError('Those details did not match. Please try again.');
+    if (result.ok) onSuccess();
+    else setError(result.message);
   };
 
   return (
@@ -57,14 +57,16 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
           <button type="submit" disabled={pending} className="btn btn-primary w-full">
             {pending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />} Sign in
           </button>
-          <div className="rounded-sm bg-sand-100 p-4 text-xs text-ink-muted">
-            <p className="font-semibold text-ocean-900">Demo credentials</p>
-            <p className="mt-1">
-              Email: <code>{site.demoAdmin.email}</code>
-              <br />
-              Password: <code>{site.demoAdmin.password}</code>
-            </p>
-          </div>
+          {backendMode === 'demo' && (
+            <div className="rounded-sm bg-sand-100 p-4 text-xs text-ink-muted">
+              <p className="font-semibold text-ocean-900">Demo credentials</p>
+              <p className="mt-1">
+                Email: <code>{site.demoAdmin.email}</code>
+                <br />
+                Password: <code>{site.demoAdmin.password}</code>
+              </p>
+            </div>
+          )}
         </form>
         <p className="mt-6 text-center text-sm">
           <Link to="/" className="text-ocean-700 underline underline-offset-4">

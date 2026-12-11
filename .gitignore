@@ -4,3 +4,6 @@ dist
 .DS_Store
 dist-ssr
 .wrangler
+.env
+supabase/.temp
+supabase/.branches

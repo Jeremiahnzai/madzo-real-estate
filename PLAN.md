@@ -1,7 +1,7 @@
 # MADZO Real Estate — Build Plan
 
 ## Stack
-Vite 8 + React 18 + TypeScript · Tailwind CSS (tokens in `tailwind.config.js`) · React Router 7 · react-hook-form + zod 4 · Leaflet/react-leaflet (OSM tiles) · react-helmet-async · lucide-react.
+Vite 8 + React 18 + TypeScript · Tailwind CSS (tokens in `tailwind.config.js`) · React Router 7 · react-hook-form + zod 4 · Leaflet/react-leaflet (OSM tiles) · react-helmet-async · lucide-react · Supabase (Postgres, Auth; `@supabase/postgrest-js` for public reads, `@supabase/supabase-js` in the admin only).
 
 ## Routes
 | Route | Page |
@@ -29,10 +29,14 @@ Vite 8 + React 18 + TypeScript · Tailwind CSS (tokens in `tailwind.config.js`) 
 `src/types.ts` — `Property`, `LocationInfo`, `PropertyTypeInfo`, `Enquiry`, `Testimonial`, `ServiceInfo`.
 
 ## Data layer
-`src/services/api.ts` is the only module that touches data. It reads seed data from `src/data/*` and persists to `localStorage` (`madzo:v1:*`). It emits a `madzo:data-changed` event so open views refresh. Swap the function bodies for a real backend later.
+`src/services/api.ts` is the only module components use for data. It forwards each call to one of two backends with the same exports (TypeScript checks they match), chosen at build time in `src/services/config.ts`:
+- `supabase.ts`: when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set. Tables `properties`, `locations`, `property_types`, `testimonials`, `enquiries`, `staff` (`supabase/migrations/`). Row-level security: public read of content, anonymous insert-only enquiries (column grants stop visitors setting status or dates), writes and enquiry reads only for users in `staff` (`is_staff()`). Locations and categories are saved as whole lists through `replace_locations` / `replace_property_types` (one transaction each).
+- `local.ts`: demo mode. Seed data from `src/data/*`, changes in `localStorage` (`madzo:v1:*`), demo admin login.
+
+Pure helpers shared by both (filtering, references, slugs, stats) are in `shared.ts`. Mutations emit a `madzo:data-changed` event so open views refresh. The admin shell shows any failed action (unhandled rejection) in an alert.
 
 ## Rendering
-Public pages are pre-rendered at build time (`src/entry-server.tsx` + `scripts/prerender.mjs`, React streaming SSR waiting for all lazy routes and data) and hydrated in the browser (`src/main.tsx`). `useAsync` takes a cache key: at build time it suspends until the data is in and records it; the page embeds that snapshot so hydration matches, then refreshes from storage quietly. `/admin` and unknown URLs boot from the plain app shell.
+Public pages are pre-rendered at build time (`src/entry-server.tsx` + `scripts/prerender.mjs`, React streaming SSR waiting for all lazy routes and data) and hydrated in the browser (`src/main.tsx`). The same step writes `sitemap.xml` and `robots.txt` from the rendered routes, and fails the build if any page's data failed to load. `useAsync` takes a cache key: at build time it suspends until the data is in and records it; the page embeds that snapshot so hydration matches, then refreshes from storage quietly. `/admin` and unknown URLs boot from the plain app shell.
 
 ## Config
 - `src/config/site.ts` — every unconfirmed business detail (placeholders).

@@ -53,8 +53,8 @@ export const site = {
   },
 
   /**
-   * DEMO ONLY — front-end credentials for the admin preview.
-   * Replace with real authentication (e.g. Supabase Auth) before going live.
+   * DEMO MODE ONLY: front-end credentials for the admin preview, used when Supabase
+   * isn't configured. With Supabase, staff sign in with their own Supabase Auth accounts.
    */
   demoAdmin: {
     email: 'admin@madzo.demo',

@@ -8,9 +8,11 @@
  *   index.html, about.html, properties.html, properties/<slug>.html, …  (clean URLs)
  *   spa.html   the empty app shell, served for /admin
  *   404.html   the same shell, served with a 404 status for unknown URLs
+ *   sitemap.xml, robots.txt   listing every pre-rendered page
  *
- * Listings added in the admin only exist in that browser's storage, so they are not
- * pre-rendered; with a real backend, rebuild (or render on request) when listings change.
+ * With Supabase configured, page data and the listing pages come from the database at
+ * build time, so rebuild whenever listings change. If any data fails to load, the build
+ * fails rather than publishing pages with missing content.
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { Writable } from 'node:stream';
@@ -24,7 +26,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 
-const { createApp, getPrerenderRoutes } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { createApp, getPrerenderRoutes, siteUrl, backendMode } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 const { renderToPipeableStream } = await import('react-dom/server');
 
 const template = await readFile(path.join(dist, 'index.html'), 'utf8');
@@ -88,6 +90,11 @@ const routes = await getPrerenderRoutes();
 for (const { path: route, module } of routes) {
   const app = createApp(route);
   const body = await renderToHtml(app.element);
+  const failed = app.errors();
+  if (failed.length) {
+    const detail = failed.map(({ key, error }) => `${key}: ${error instanceof Error ? error.message : String(error)}`).join('\n  ');
+    throw new Error(`Could not load data for ${route}:\n  ${detail}`);
+  }
   const head = [app.head(), preloadsFor(module)].filter(Boolean).join('\n    ');
 
   let html = template
@@ -108,7 +115,32 @@ for (const { path: route, module } of routes) {
   console.log(`  prerendered ${route.padEnd(58)} ${(Buffer.byteLength(html) / 1024).toFixed(1)} kB`);
 }
 
+// Sitemap and robots.txt, from the same routes.
+const today = new Date().toISOString().slice(0, 10);
+const sitemapHints = {
+  '/': ['1.0', 'weekly'],
+  '/properties': ['0.9', 'daily'],
+  '/about': ['0.6', 'monthly'],
+  '/contact': ['0.6', 'monthly'],
+  '/privacy': ['0.2', 'yearly'],
+  '/terms': ['0.2', 'yearly'],
+};
+const priority = (route) => sitemapHints[route] ?? (route.startsWith('/properties/') ? ['0.8', 'weekly'] : ['0.7', 'monthly']);
+const xmlEscape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${routes
+  .map(({ path: route }) => {
+    const [pr, cf] = priority(route);
+    return `  <url><loc>${xmlEscape(siteUrl + (route === '/' ? '/' : route))}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`;
+  })
+  .join('\n')}
+</urlset>
+`;
+await writeFile(path.join(dist, 'sitemap.xml'), sitemap);
+await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+
 // Build-only artefacts: not part of the deployed site.
 await rm(path.join(dist, '.vite'), { recursive: true, force: true });
 await rm(ssrDir, { recursive: true, force: true });
-console.log(`✓ ${routes.length} pages pre-rendered`);
+console.log(`✓ ${routes.length} pages pre-rendered from ${backendMode === 'supabase' ? 'Supabase' : 'demo data'}, sitemap.xml written for ${siteUrl}`);

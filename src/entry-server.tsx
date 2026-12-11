@@ -6,8 +6,13 @@ import { StrictMode } from 'react';
 import { StaticRouter } from 'react-router-dom';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { TaxonomyProvider } from './hooks/useTaxonomy';
-import { DataCacheContext, serializeDataCache, type DataCache } from './hooks/useAsync';
-import { getProperties } from './services/api';
+import { DataCacheContext, dataCacheErrors, serializeDataCache, type DataCache } from './hooks/useAsync';
+import { backendMode, getProperties } from './services/api';
+import { site } from './config/site';
+
+export { backendMode };
+/** Live address, for the sitemap and robots.txt. */
+export const siteUrl = site.url.replace(/\/$/, '');
 import App from './App';
 
 export function createApp(url: string) {
@@ -35,6 +40,8 @@ export function createApp(url: string) {
       return [h.title, h.meta, h.link, h.script].map((part) => part.toString()).filter(Boolean).join('\n    ');
     },
     data: () => serializeDataCache(cache),
+    /** Data loads that failed while rendering; the page would ship without that content. */
+    errors: () => dataCacheErrors(cache),
   };
 }
 

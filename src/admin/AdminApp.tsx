@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { Building2, ExternalLink, Inbox, LayoutDashboard, LogOut, MapPinned, MessageSquareQuote, RotateCcw, TriangleAlert } from 'lucide-react';
+import { Building2, ExternalLink, Inbox, LayoutDashboard, Loader2, LogOut, MapPinned, MessageSquareQuote, RotateCcw, TriangleAlert, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { adminLogout, isAdminAuthenticated, resetDemoData } from '@/services/api';
+import { adminLogout, backendMode, getAdminSession, resetDemoData } from '@/services/api';
 import { cn } from '@/lib/cn';
 import AdminLogin from './AdminLogin';
 import AdminOverview from './AdminOverview';
@@ -31,14 +31,60 @@ function DemoAuthBanner() {
   );
 }
 
+const isDemo = backendMode === 'demo';
+
+/**
+ * Shows any admin action that failed (a save, delete or status change rejected by the
+ * server or lost to the network). Admin handlers don't catch their own errors, so an
+ * unhandled rejection anywhere in the dashboard ends up here.
+ */
+function ActionErrorAlert() {
+  const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => {
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const reason: unknown = e.reason;
+      setMessage(reason instanceof Error ? reason.message : 'Something went wrong. Please try again.');
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => window.removeEventListener('unhandledrejection', onRejection);
+  }, []);
+  if (!message) return null;
+  return (
+    <div role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl items-start gap-3 rounded bg-danger px-4 py-3 text-sm text-white shadow-card">
+      <TriangleAlert size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <p className="flex-1">
+        <span className="font-semibold">That change wasn’t saved.</span> {message}
+      </p>
+      <button type="button" onClick={() => setMessage(null)} aria-label="Dismiss" className="-m-1 rounded p-1 hover:bg-white/15">
+        <X size={16} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export default function AdminApp() {
-  const [authed, setAuthed] = useState(isAdminAuthenticated);
+  /** null while checking for an existing session. */
+  const [authed, setAuthed] = useState<boolean | null>(null);
   const [resetDone, setResetDone] = useState(false);
   const navigate = useNavigate();
-  const onLogout = useCallback(() => {
-    adminLogout();
-    setAuthed(false);
-    navigate('/admin');
+
+  useEffect(() => {
+    let cancelled = false;
+    getAdminSession()
+      .then((s) => !cancelled && setAuthed(Boolean(s)))
+      .catch(() => !cancelled && setAuthed(false));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const onLogout = useCallback(async () => {
+    try {
+      await adminLogout();
+    } finally {
+      setAuthed(false);
+      navigate('/admin');
+    }
   }, [navigate]);
 
   return (
@@ -47,8 +93,13 @@ export default function AdminApp() {
         <title>Admin | MADZO Real Estate</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <DemoAuthBanner />
-      {!authed ? (
+      {isDemo && <DemoAuthBanner />}
+      <ActionErrorAlert />
+      {authed === null ? (
+        <div role="status" className="flex min-h-[60vh] items-center justify-center gap-2 text-sm text-ink-muted">
+          <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Checking your session…
+        </div>
+      ) : !authed ? (
         <AdminLogin onSuccess={() => setAuthed(true)} />
       ) : (
         <div className="lg:grid lg:min-h-[calc(100vh-32px)] lg:grid-cols-[260px_1fr]">
@@ -80,17 +131,19 @@ export default function AdminApp() {
               <Link to="/" target="_blank" className="inline-flex items-center gap-2 text-ivory/75 hover:text-ivory">
                 <ExternalLink size={15} strokeWidth={1.5} aria-hidden="true" /> View public site
               </Link>
-              <ConfirmButton
-                label="Reset demo data"
-                onConfirm={async () => {
-                  await resetDemoData();
-                  setResetDone(true);
-                  window.setTimeout(() => setResetDone(false), 3000);
-                }}
-                className="inline-flex items-center gap-2 text-ivory/75 hover:text-ivory"
-              >
-                <RotateCcw size={15} strokeWidth={1.5} aria-hidden="true" /> Reset demo data
-              </ConfirmButton>
+              {isDemo && (
+                <ConfirmButton
+                  label="Reset demo data"
+                  onConfirm={async () => {
+                    await resetDemoData();
+                    setResetDone(true);
+                    window.setTimeout(() => setResetDone(false), 3000);
+                  }}
+                  className="inline-flex items-center gap-2 text-ivory/75 hover:text-ivory"
+                >
+                  <RotateCcw size={15} strokeWidth={1.5} aria-hidden="true" /> Reset demo data
+                </ConfirmButton>
+              )}
               <button type="button" onClick={onLogout} className="inline-flex items-center gap-2 text-ivory/75 hover:text-ivory">
                 <LogOut size={15} strokeWidth={1.5} aria-hidden="true" /> Log out
               </button>
