@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "preview:cloudflare": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "preview:cloudflare": "npm run build && wrangler pages dev dist",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name madzo-real-estate"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

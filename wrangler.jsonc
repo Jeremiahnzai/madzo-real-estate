@@ -1,6 +1,6 @@
-// Cloudflare Workers (static assets only — no Worker script).
-// Deploy: `npm run deploy`, or connect the GitHub repo in Workers Builds
-// (build command: npm run build, deploy command: npx wrangler deploy).
+// Config for the older Cloudflare Worker copy of the site (madzo-real-estate.<account>.workers.dev).
+// The live site runs on Cloudflare Pages, which ignores this file; see README → Deploying to Cloudflare Pages.
+// Delete this file once that Worker is deleted.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "madzo-real-estate",
