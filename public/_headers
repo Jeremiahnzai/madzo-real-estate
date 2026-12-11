@@ -1,3 +1,10 @@
 # Fingerprinted build files never change: cache them for a year.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Every page: don't allow other sites to frame it (clickjacking), and switch off browser
+# features the site never uses.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

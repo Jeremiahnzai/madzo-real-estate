@@ -22,7 +22,7 @@ This is demo authentication only; the credentials ship in the client bundle.
 ## Structure
 
 ```
-public/                 favicon, logo-light/dark SVGs, robots.txt + sitemap.xml (generated), Cloudflare _redirects + _headers
+public/                 favicon (svg + ico), home-screen icons + site.webmanifest, logo-light/dark SVGs, robots.txt + sitemap.xml (generated), Cloudflare _redirects + _headers
 scripts/                generate-sitemap.mjs (before the build), prerender.mjs (after it)
 src/
   main.tsx              browser entry: hydrates pre-rendered HTML, or renders from scratch
@@ -54,7 +54,7 @@ home, properties, each listing, sell, property management, services, about, cont
 The site is live on Cloudflare Pages at **https://madzo-real-estate.pages.dev**. It is static files only, with no server code. Pages reads these files from the build:
 
 - `public/_redirects`: `/admin` and `/admin/*` get the app shell (`spa.html`).
-- `public/_headers`: build files in `/assets/` are cached for a year (their names change on every build).
+- `public/_headers`: build files in `/assets/` are cached for a year (their names change on every build); every page refuses to be framed by other sites and switches off unused browser features (camera, microphone, location, payments).
 - `dist/404.html`: served with a 404 status for unknown URLs.
 - `.node-version`: the Node version Cloudflare's build servers use.
 
